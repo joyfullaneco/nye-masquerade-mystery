@@ -349,9 +349,7 @@ document.getElementById("playerSlider").addEventListener("input", function(e) { 
 
 function copyInvite(id) {
   const ch = DATA.characters.find(function(c) { return c.id === id; });
-  const txt = "YOU'RE INVITED TO MIDNIGHT AT PALAZZO VELLUTO (NYE Masquerade Murder Mystery)
-
-" +
+  const txt = "YOU'RE INVITED TO MIDNIGHT AT PALAZZO VELLUTO (NYE Masquerade Murder Mystery)\n\n" +
     "Your Secret Character: " + ch.name + " — " + ch.title + "
 " +
     "Suggested Mask: " + ch.mask + "
