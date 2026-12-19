@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Midnight at Palazzo Velluto — Live Host Companion App</title>
+<style>
+  :root {
+    --bg: #161110;
+    --panel: #231817;
+    --burg: #4A0E1B;
+    --burg-hi: #661526;
+    --crimson: #B31B25;
+    --gold: #D8A94A;
+    --gold-soft: #F3D99B;
+    --ivory: #FAF3E4;
+    --muted: #CBBBA8;
+    --border: rgba(216, 169, 74, 0.38);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
+    background: radial-gradient(circle at top, #360B15 0%, var(--bg) 55%);
+    color: var(--ivory);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+  .wrap { max-width: 840px; margin: 0 auto; padding: 14px; }
+  .hero {
+    background: linear-gradient(135deg, #3A0A15 0%, #1A1211 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 16px 18px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    margin-bottom: 12px;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--gold);
+    font-size: 24px;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+  .sub { font-size: 13px; color: var(--muted); }
+  details.howto {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  details.howto summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--gold-soft);
+    font-size: 14px;
+  }
+  .howto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .howto-step {
+    background: rgba(74, 14, 27, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .howto-step b { color: var(--gold); display: block; margin-bottom: 3px; }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+    position: sticky;
+    top: 6px;
+    z-index: 20;
+    background: rgba(22, 17, 16, 0.94);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    color: #161110;
+    border-color: var(--gold-soft);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    font-family: Georgia, serif;
+    color: var(--gold);
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--burg);
+    color: var(--ivory);
+    border: 1px solid var(--gold);
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--burg-hi); }
+  .btn-gold { background: var(--gold); color: #161110; border-color: var(--gold-soft); }
+  .btn-crimson { background: var(--crimson); color: #fff; border-color: var(--gold); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .slider-box { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+  input[type=range] { flex: 1; accent-color: var(--gold); height: 8px; }
+  .count-badge {
+    background: var(--gold); color: #161110; font-weight: 900;
+    padding: 5px 12px; border-radius: 999px; font-size: 14px;
+  }
+  .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+  .char-card {
+    background: #1B1312;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px;
+  }
+  .char-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .tag-p { background: var(--crimson); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+  .tag-o { background: #5A4121; color: var(--gold-soft); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+  .char-name { font-weight: 800; color: var(--gold-soft); font-size: 15px; }
+  .char-role { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .char-mask { font-size: 11.5px; color: var(--ivory); opacity: 0.9; margin-bottom: 4px; }
+  .timer-display {
+    font-family: "Courier New", monospace;
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 3px;
+    margin: 8px 0;
+  }
+  .script-box {
+    background: #17100F;
+    border-left: 3px solid var(--gold);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-top: 8px;
+    white-space: pre-line;
+  }
+  .ev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .ev-card {
+    background: #1C1413;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .ev-kicker { font-size: 10.5px; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ev-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .ev-body { font-size: 12.8px; color: var(--ivory); line-height: 1.45; white-space: pre-line; }
+  .vote-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; border-bottom: 1px solid rgba(216,169,74,0.18);
+  }
+  .vote-cnt { font-weight: 900; color: var(--gold); min-width: 28px; text-align: center; font-size: 16px; }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: #161110; font-weight: 800; font-size: 13px;
+    padding: 9px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    display: none; z-index: 99;
+  }
+  .reveal-box {
+    background: linear-gradient(135deg, #4A0E1B 0%, #1D0A0E 100%);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 10px;
+    white-space: pre-line;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="pill">BONUS LIVE HOST COMPANION APP • 8–20 PLAYERS</div>
+    <h1>MIDNIGHT AT PALAZZO VELLUTO</h1>
+    <div class="sub">The Gilded Mask Murder • Host Can Play 100% Spoiler-Free</div>
+  </div>
+
+  <details class="howto">
+    <summary>✨ How to Host in 3 Easy Steps (Tap to Expand)</summary>
+    <div class="howto-grid">
+      <div class="howto-step"><b>1. Pick Cast (8–20)</b>Choose your exact player count below and tap Copy Invite to text each guest their role.</div>
+      <div class="howto-step"><b>2. Run 3 Murders</b>Use the Timeline tab for countdowns, bell chimes, and 1-tap Murder Spotlight cues.</div>
+      <div class="howto-step"><b>3. Vote &amp; Reveal</b>Tally votes live, open the 11:50 PM Midnight Letter, then unlock the Sealed Killer Reveal!</div>
+    </div>
+  </details>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="cast">🎭 Cast</button>
+    <button class="tab-btn" data-tab="timeline">⏱️ Timeline</button>
+    <button class="tab-btn" data-tab="evidence">🔍 Clues (24)</button>
+    <button class="tab-btn" data-tab="voting">🗳️ Vote &amp; Reveal</button>
+  </div>
+
+  <section id="tab-cast" class="panel active">
+    <div class="card">
+      <h2>8–20 Player Cast Selector</h2>
+      <div class="sub">Always includes all 8 Required Primary Characters + Optional Expansion Roles.</div>
+      <div class="slider-box">
+        <input id="playerSlider" type="range" min="8" max="20" value="12" />
+        <span id="playerBadge" class="count-badge">12 Players</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" onclick="setPlayers(8)">8 Players</button>
+        <button class="btn btn-sm" onclick="setPlayers(10)">10 Players</button>
+        <button class="btn btn-sm" onclick="setPlayers(12)">12 Players</button>
+        <button class="btn btn-sm" onclick="setPlayers(16)">16 Players</button>
+        <button class="btn btn-sm" onclick="setPlayers(20)">20 Players</button>
+      </div>
+    </div>
+    <div id="castGrid" class="cast-grid"></div>
+  </section>
+
+  <section id="tab-timeline" class="panel">
+    <div class="card">
+      <h2>Murder Countdown &amp; Dramatic Chime</h2>
+      <div id="timerDisplay" class="timer-display">30:00</div>
+      <div class="row" style="justify-content:center; margin-bottom:10px;">
+        <button class="btn btn-gold" onclick="startTimer(30)">Start 30m Round</button>
+        <button class="btn" onclick="startTimer(15)">15m Sprint</button>
+        <button class="btn" onclick="pauseTimer()">Pause</button>
+        <button class="btn btn-crimson" onclick="playChime()">🔔 Dramatic Chime</button>
+      </div>
+      <details style="margin-top:8px;">
+        <summary style="cursor:pointer;color:var(--gold-soft);font-weight:700;">📜 8:15 PM — Read Opening Monologue</summary>
+        <div id="openingBox" class="script-box"></div>
+      </details>
+    </div>
+    <div id="murderList"></div>
+    <div class="card">
+      <h2>✉️ 11:50 PM Sealed Midnight Evidence Letter</h2>
+      <button class="btn btn-gold" onclick="toggleMidnightLetter()">Open 11:50 PM Midnight Letter</button>
+      <div id="midnightBox" class="script-box" style="display:none;"></div>
+    </div>
+  </section>
+
+  <section id="tab-evidence" class="panel">
+    <div class="card">
+      <h2>Digital Evidence Locker (24 Exhibits)</h2>
+      <div class="row">
+        <button class="btn btn-gold btn-sm" id="evBtn1" onclick="filterEvidence(1)">Murder #1 (1–8)</button>
+        <button class="btn btn-sm" id="evBtn2" onclick="filterEvidence(2)">Murder #2 (9–16)</button>
+        <button class="btn btn-sm" id="evBtn3" onclick="filterEvidence(3)">Murder #3 (17–24)</button>
+        <button class="btn btn-sm" id="evBtn0" onclick="filterEvidence(0)">All 24 Clues</button>
+      </div>
+    </div>
+    <div id="evGrid" class="ev-grid"></div>
+  </section>
+
+  <section id="tab-voting" class="panel">
+    <div class="card">
+      <h2>Live Final Accusation Vote Counter</h2>
+      <div class="sub" style="margin-bottom:8px;">Tap + next to each suspect as guests announce or submit their ballots.</div>
+      <div id="voteList"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-sm" onclick="resetVotes()">Reset All Votes</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🔒 Spoiler-Protected Final Killer Reveal</h2>
+      <div class="sub" style="margin-bottom:10px;">Keep hidden until ALL votes are counted so even the Host &amp; Killer stay surprised!</div>
+      <button id="revealStep1" class="btn btn-crimson" onclick="armReveal()">Step 1: Ready to Unmask the Killer</button>
+      <button id="revealStep2" class="btn btn-gold" style="display:none;" onclick="showReveal()">Step 2: CONFIRM — Reveal Killer &amp; Confession!</button>
+      <div id="revealOutput" class="reveal-box" style="display:none;"></div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast">Copied to clipboard!</div>
+
+<script>
+const DATA = {"characters": [{"id": 1, "tier": "Primary", "name": "Dante Moretti", "title": "The Estate Archivist & Gala Curator", "mask": "Burnished Bronze Owl Mask with crimson velvet trim", "bio": "For twelve years you have catalogued every canvas, sculpture, and sealed ledger inside Palazzo Velluto. Lorenzo Bellini trusts you with the vault inventory—though he never gave you the final brass master key. Tonight you noticed a tiny scratch on the vault's mechanical keyhole that was not there at 6:00 PM.", "objectives": ["Find out who owns the crimson velvet mask box marked 'P-06' in the East Dressing Room.", "Confront Victor Kestrel about the 7:50 PM security blind spot before the chandelier dims."]}, {"id": 2, "tier": "Primary", "name": "Contessa Sofia Rinaldi", "title": "The Auction House Heiress", "mask": "Champagne Gold Filigree Crown Mask with ivory pearls", "bio": "Your family's Milan auction house has brokered priceless masterpieces for four generations. You arrived tonight in a floor-length burgundy silk gown determined to protect the Rinaldi name—especially since The Gilded Ledger reportedly questions the authenticity of a painting you sold Lorenzo.", "objectives": ["Keep your auction house debt completely hidden while deflecting suspicion onto Dr. Mercer.", "Learn who originally painted 'The Crimson Nocturne' and why their heir wants revenge."]}, {"id": 3, "tier": "Primary", "name": "Dr. Julian Mercer", "title": "The Art Restorer & Chemistry Expert", "mask": "Antique Gold Plague-Style Half Mask with amber lenses", "bio": "Once the most sought-after art conservator in Europe, you were dismissed from Palazzo Velluto last spring after a bitter dispute with Lorenzo Bellini over restoration ethics. Surprisingly, Lorenzo still invited you to tonight's Masquerade—with a note promising 'an overdue reckoning.'", "objectives": ["Recover your missing botanical vial before anyone links your chemistry studio to the murders.", "Find out who wore a gold-tasseled Phoenix mask near the Cloakroom at 8:10 PM."]}, {"id": 4, "tier": "Primary", "name": "Camille Laurent", "title": "The Society Columnist ('The Velvet Quill')", "mask": "Crimson & Gold Domino Mask with black lace edging", "bio": "As the anonymous voice behind Europe's sharpest society column, 'The Velvet Quill', you know more secrets than anyone at Palazzo Velluto. You brought a concealed vintage mini-camera inside your beaded clutch, convinced tonight's Masquerade will deliver the scoop of the decade.", "objectives": ["Trade your rumor about the 2006 Vance estate seizure for solid proof of who controls the vault.", "Protect your mini-camera film strip—even if danger closes in on the Velvet Balcony."]}, {"id": 5, "tier": "Primary", "name": "Victor Kestrel", "title": "The Private Security Director", "mask": "Obsidian Matte Iron Half Mask with brushed gold rivets", "bio": "As head of security for Palazzo Velluto, you control the wrought-iron gate locks, the chandelier breaker panel, and the guest manifest. You pride yourself on impenetrable order—which makes tonight's blizzard blackout and security breach a personal humiliation.", "objectives": ["Hide the fact that you took a bribe to pause the Archive sensor at 7:50 PM.", "Uncover who used theatrical stage-rigging wire on the mezzanine breaker box."]}, {"id": 6, "tier": "Primary", "name": "Elena Vance", "title": "The Venetian Mask Maker & Stage Designer", "mask": "The Gilded Phoenix Mask — sculpted antique gold with crimson feather crest", "bio": "Your Venice atelier handcrafted every single gilded mask worn at tonight's Masquerade—and you designed the velvet drapery and theatrical lighting for Palazzo Velluto's grand ballroom. Guests adore your artistry, unaware that you carry a quiet, twenty-year family grievance against Lorenzo Bellini.", "objectives": ["Play completely naturally—remember, NOT EVEN YOU know who the killer is until the Final Reveal!", "Defend your family's artistic legacy and find out who is trying to frame your workshop."]}, {"id": 7, "tier": "Primary", "name": "Marcus Sterling", "title": "The Rare Gem Dealer", "mask": "Faceted Gold & Crimson Harlequin Mask with ruby studs", "bio": "You supply uncut gemstones to European royalty and private collectors—including the three Burmese rubies set into Lorenzo Bellini's famous Palazzo Vault Seal. You have a jeweler's eye that never forgets a facet, and tonight you spotted something impossible across the ballroom.", "objectives": ["Inspect the vault seal in the Sculpture Gallery before 10:45 PM to confirm the ruby swap.", "Warn at least two trusted guests about the Burmese rubies before you meet your contact at 10:30 PM."]}, {"id": 8, "tier": "Primary", "name": "Nadia Al-Mansoor", "title": "The International Art Lawyer", "mask": "Sculpted Ivory & Gold Sunburst Mask with satin ribbon", "bio": "As managing partner of Geneva's premier art-law practice, you drafted Lorenzo Bellini's estate trust and hold the sealed power-of-attorney envelope for Palazzo Velluto. You are sharp, composed, and sworn to uphold the law—even when trapped in a blizzard with nineteen suspects.", "objectives": ["Keep Lorenzo's midnight codicil strictly confidential until the final accusation round.", "Piece together why three guests were silenced right as they got close to the vault seal."]}, {"id": 9, "tier": "Optional", "name": "Sebastian Crowe", "title": "The Opera Tenor", "mask": "Gilded Phantom Half Mask with velvet musical clef", "bio": "Booked to perform a midnight aria in the Palazzo ballroom, you spent the early evening warming up behind the mezzanine velvet curtains—giving you an accidental front-row seat to the night's whispered conspiracies.", "objectives": ["Trade your backstage acoustics clue without revealing your Monte Carlo debts.", "Ask Elena Vance why a stage counterweight rope was tied near the electrical panel."]}, {"id": 10, "tier": "Optional", "name": "Isabella Rossi", "title": "The Couture Gown Designer", "mask": "Crimson Velvet & Gold Lace Butterfly Mask", "bio": "Milan's most celebrated eveningwear designer, you dressed half the guests in this ballroom. Your eye for stitching, silk weight, and custom dyes makes you an accidental forensic expert whenever a torn fiber turns up.", "objectives": ["Clear Contessa Sofia of the Velvet Balcony silk fiber clue.", "Examine every guest's cape or cuff for a missing crimson stitch."]}, {"id": 11, "tier": "Optional", "name": "Arthur Pendelton", "title": "The Retired Detective & Mystery Novelist", "mask": "Brass Spectacle Mask with tortoiseshell filigree", "bio": "After thirty years with Scotland Yard, you turned your famous cases into bestselling whodunits. Lorenzo invited you as tonight's guest of honor—and now a real murder mystery has landed squarely in your lap.", "objectives": ["Collect alibis for 8:45 PM, 9:45 PM, and 10:45 PM from at least five suspects.", "Verify whether the Grand Midnight Clock was tampered with."]}, {"id": 12, "tier": "Optional", "name": "Mei-Ling Chen", "title": "The Tech Investor & Vault Engineer", "mask": "Geometric Champagne Gold Lattice Mask", "bio": "Your Zurich engineering firm built Palazzo Velluto's high-security climate vault. When rumors spread that the vault was breached tonight, your professional reputation went straight onto the line.", "objectives": ["Prove your digital security system was never hacked—the breach was purely mechanical.", "Discover who had access to custom-milled Venetian brass keys."]}, {"id": 13, "tier": "Optional", "name": "Rafael Mendoza", "title": "The Celebrity Chef", "mask": "Gold Laurel Wreath Half Mask with ivory piping", "bio": "Michelin-starred and fiercely proud, you orchestrated tonight's five-course New Year's Eve banquet and artisanal sparkling mocktail lounge. When murder strikes the ballroom, you refuse to let anyone blame your kitchen.", "objectives": ["Clear your kitchen's name completely by proving the toxin was delivered via mask clasps.", "Find out who was washing a brass pin in the conservatory fountain at 9:50 PM."]}, {"id": 14, "tier": "Optional", "name": "Clara Beaumont", "title": "The Ballet Choreographer", "mask": "Feathered Ivory & Antique Gold Swan Mask", "bio": "You choreographed the midnight masked waltz for tonight's gala. Trained to notice posture, balance, and silent footwork, you spotted a familiar silhouette gliding up the mezzanine stairs just before the lights went out.", "objectives": ["Compare footwear clues with Isabella Rossi and Arthur Pendelton.", "Ask Elena Vance how white gallery plaster got onto her ribbon hem."]}, {"id": 15, "tier": "Optional", "name": "Gideon Thorne", "title": "The Antique Clockmaker", "mask": "Golden Gearwork & Roman Numeral Half Mask", "bio": "You restored Palazzo Velluto's 18th-century Grand Midnight Clock, whose golden chimes signal the New Year. Precision is your obsession—so you noticed immediately when the ballroom clock ran four minutes ahead of your pocket chronometer.", "objectives": ["Alert the room that every alibi based on the Grand Ballroom Clock is off by 4 minutes!", "Match the gilding wax sample to its owner."]}, {"id": 16, "tier": "Optional", "name": "Sienna Brooks", "title": "The Luxury Event Planner", "mask": "Champagne Sequined Venetian Cat Mask", "bio": "You planned every floral centerpiece, place card, and velvet ribbon for tonight's gala. You know the exact seating chart and gift-box assignments—which is why a last-minute box swap immediately set off your alarm bells.", "objectives": ["Recover the East Dressing Room sign-in sheet from Victor Kestrel.", "Warn the guests that the three victims were targeted via their mask boxes."]}, {"id": 17, "tier": "Optional", "name": "Henrik Lindqvist", "title": "The Insurance Investigator", "mask": "Brushed Gold Minimalist Visor Mask", "bio": "Representing Zurich Fine Art Indemnity, you are quietly auditing Palazzo Velluto's $40 million policy. You attended tonight disguised as an ordinary socialite, watching for signs of an inside art heist.", "objectives": ["Locate the rolled canvas before the blizzard clears.", "Determine who had both the motive and the artisan tools to unframe a masterpiece cleanly."]}, {"id": 18, "tier": "Optional", "name": "Zara Okafor", "title": "The Museum Curator", "mask": "Sculpted Gold & Crimson Sun-Goddess Mask", "bio": "Chief Curator of Modern & Classical Works in London, you spent years tracking lost European paintings. You accepted Lorenzo's invitation tonight for one reason: to prove 'The Crimson Nocturne' belongs in a public museum—or back with its rightful family.", "objectives": ["Reveal the UV tracking dust clue to the room after Murder #2.", "Find out who wrote the 2018 vow to reclaim 'The Crimson Nocturne'."]}, {"id": 19, "tier": "Optional", "name": "Mateo Silva", "title": "The Gala Beverage & Lounge Director", "mask": "Crimson & Gold Velvet Domino Mask with silver trim", "bio": "You curate Palazzo Velluto's legendary zero-proof botanical elixirs and sparkling New Year's Eve lounge. Stationed with a panoramic view of the grand ballroom, you see every whispered huddle and every hurried exit.", "objectives": ["Share the 'Vance Atelier' rush-order receipt when the evidence starts pointing toward the masks.", "Confirm Marcus Sterling's reaction at 8:30 PM."]}, {"id": 20, "tier": "Optional", "name": "Beatrice Sterling", "title": "The Philanthropist & Marcus's Sister", "mask": "Antique Gold Venetian Fan Mask with pearl drops", "bio": "Wealthy, observant, and fiercely protective of your brother Marcus, you came to Palazzo Velluto to enjoy the midnight masquerade—and immediately sensed someone in this ballroom was watching Marcus like a hawk.", "objectives": ["Reveal Marcus's folded note dramatically after Murder #3 strikes!", "Expose the connection between the Phoenix monogram and the Vance family."]}], "evidence": [{"num": 1, "murder": 1, "type": "CRIME SCENE REPORT", "title": "Archive Corridor Incident Memo", "tag": "MURDER #1 • 8:45 PM", "body": "Victim: Dante Moretti (Estate Archivist). Found collapsed beside the Vault Alcove 40 seconds after the chandelier blackout ended. No struggle marks, no spilled drink. A single tiny crimson puncture mark was discovered behind the left temple—directly beneath the brass spring clasp of his bronze owl mask."}, {"num": 2, "murder": 1, "type": "SECURITY BREAKER LOG", "title": "Mezzanine Panel Inspection", "tag": "MURDER #1 • FORENSICS", "body": "Power Failure Cause: NOT blizzard-related. A 6-foot length of waxed crimson theatrical rigging cord was tied to the main chandelier breaker switch and weighted with a brass curtain tassel, engineered to trip the lights on a 90-second delay so the culprit could stand in view of guests when darkness hit."}, {"num": 3, "murder": 1, "type": "TORN MASQUERADE NOTE", "title": "Lure Card Found in Dante's Pocket", "tag": "MURDER #1 • HANDWRITING", "body": "'Dante — I know you found Box P-06 in the East Dressing Room. Meet me by the Archive Vault during the 8:40 toast and I will return the key before Lorenzo notices. Come alone.' Stamped in crimson wax with a swirling Phoenix wing monogram."}, {"num": 4, "murder": 1, "type": "DRESSING ROOM LOG", "title": "East Dressing Room Entry Sheet", "tag": "MURDER #1 • TIMELINE", "body": "6:30 PM — Victor Kestrel (Security Sweep, All Clear).\n7:15 PM — Elena Vance (Delivered Master Mask Crate — Unescorted, 22 mins).\n7:40 PM — Dante Moretti (Inventory Check).\n7:50 PM — Archive Motion Sensor Offline for 10 mins (Manual Override)."}, {"num": 5, "murder": 1, "type": "WORKSHOP RECEIPT", "title": "Vance Atelier — Venice Rush Order", "tag": "MURDER #1 • RECEIPT", "body": "INVOICE #409-V | Date: Dec 21 | Item: Three (3) Bespoke Hollow Brass Spring-Pin Mask Clasps + One (1) Micro-Milled Vault Key Blank (Soft Venetian Brass). Marked: 'PERSONAL CARRY — PALAZZO VELLUTO NYE GALA.'"}, {"num": 6, "murder": 1, "type": "PHYSICAL EVIDENCE", "title": "Gold-Leaf Dust on Vault Keyhole", "tag": "MURDER #1 • LAB NOTE", "body": "Swab taken from the mechanical override keyhole behind the Palazzo Vault Seal. Contains microscopic flakes of 22-karat Venetian gilding leaf and beeswax polish—identical to the surface finish on the handcrafted masquerade masks delivered tonight."}, {"num": 7, "murder": 1, "type": "CLOAKROOM WITNESS MEMO", "title": "Missing Botanical Vial Report", "tag": "MURDER #1 • TESTIMONY", "body": "Dr. Julian Mercer reports half a vial of fast-acting botanical paralytic missing from his coat pocket at 8:10 PM. Attendant swept up a single crimson-and-gold feather barb beside Mercer's coat hook—matching a Phoenix-crest masquerade mask."}, {"num": 8, "murder": 1, "type": "ESTATE FLOORPLAN", "title": "Palazzo Velluto — Ground & Mezzanine", "tag": "MURDER #1 • MAP", "body": "Key Route Highlighted: Grand Ballroom -> Behind Velvet Stage Curtain -> Narrow Mezzanine Rigging Stairs -> Breaker Panel -> Archive Corridor Vault (Total walk time in soft slippers: 48 seconds). Heavy dress shoes would echo on the marble steps."}, {"num": 9, "murder": 2, "type": "CRIME SCENE REPORT", "title": "Velvet Balcony Incident Memo", "tag": "MURDER #2 • 9:45 PM", "body": "Victim: Camille Laurent (Society Columnist). Found slumped in the Velvet Balcony alcove overlooking the ballroom. Her beaded clutch was forced open and her vintage mini-camera was missing its spool—except for one partially developed flash frame dropped beneath the balustrade."}, {"num": 10, "murder": 2, "type": "DEVELOPED FLASH PHOTO", "title": "Camille's Recovered Balcony Frame", "tag": "MURDER #2 • PHOTO CLUE", "body": "Timestamp: 9:15 PM (Ballroom Clock reads 9:19 PM). Grainy flash image shows a masked figure kneeling at the Vault Alcove wearing a crimson mulberry-lined Venetian cape and a sculpted gold mask with an unmistakable raised Phoenix crest."}, {"num": 11, "murder": 2, "type": "TEXTILE FIBER ANALYSIS", "title": "Torn Thread on Balcony Balustrade", "tag": "MURDER #2 • FORENSICS", "body": "Sample #2B: Three-inch snag of hand-dyed crimson mulberry silk lined with gold theatrical piping. Couture check confirms it does NOT match Contessa Sofia's gown—it matches a Venetian artisan stage cape."}, {"num": 12, "murder": 2, "type": "CLOCKMAKER'S REPORT", "title": "Grand Midnight Clock Tampering", "tag": "MURDER #2 • TIMELINE", "body": "Pendulum inspection confirms the Grand Ballroom Clock was deliberately pushed forward by exactly 4 minutes at ~8:15 PM. A thumbprint of antique gilding wax remains on the inner brass door. Every guest alibi citing '9:45 PM' on the ballroom clock actually occurred at 9:41 PM!"}, {"num": 13, "murder": 2, "type": "ARCHIVAL LEDGER PAGE 14", "title": "Excerpt from The Gilded Ledger", "tag": "MURDER #2 • MOTIVE", "body": "ENTRY #14 — 'THE CRIMSON NOCTURNE' (Artist: Marco Vance, Venice). Acquired by Lorenzo Bellini in November 2006 via contested estate foreclosure. Vance family petitioned courts for 12 years and lost everything. Canvas stored inside Palazzo Velluto Climate Vault."}, {"num": 14, "murder": 2, "type": "MASK BOX INSPECTION", "title": "Gold Star Stickers Beneath 3 Boxes", "tag": "MURDER #2 • PREMEDITATION", "body": "Event Planner's inspection of the East Dressing Room reveals tiny gold-leaf star stickers affixed to the undersides of EXACTLY three guest mask boxes: Dante Moretti (Box #1), Camille Laurent (Box #4), and Marcus Sterling (Box #7). Each contained a spring-pin clasp."}, {"num": 15, "murder": 2, "type": "CONSERVATORY FINDING", "title": "Singed Velvet Gloves & Art Tube", "tag": "MURDER #2 • HIDING SPOT", "body": "Discovered behind the Conservatory marble urn: (1) A pair of singed black velvet stage gloves smelling strongly of bitter almond botanical compound, and (2) an empty 48-inch waterproof canvas transport tube labeled 'VENICE EXPRESS.'"}, {"num": 16, "murder": 2, "type": "UV LIGHT TRACE REPORT", "title": "Fluorescent Restoration Dust", "tag": "MURDER #2 • LAB NOTE", "body": "Museum Curator's UV scan of the Vault doorway confirms 'The Crimson Nocturne' has been removed from its frame! The painting's 2024 invisible UV anti-theft dust transferred onto the thief's right fingertips and mask ribbon."}, {"num": 17, "murder": 3, "type": "CRIME SCENE REPORT", "title": "Sculpture Gallery Incident Memo", "tag": "MURDER #3 • 10:45 PM", "body": "Victim: Marcus Sterling (Rare Gem Dealer). Found beside the marble bust of Apollo in the Sculpture Gallery holding a jeweler's loupe. Same tiny crimson temple puncture beneath his harlequin mask clasp. Fresh white gallery wall plaster was brushed off the archway beside him."}, {"num": 18, "murder": 3, "type": "GEMOLOGIST'S LOUPE NOTE", "title": "Marcus's Final Pocket Note", "tag": "MURDER #3 • DYING CLUE", "body": "Written in hurried pencil on a velvet gala napkin at 10:15 PM and slipped to his sister: 'The 3 rubies on the Vault Seal are fake glass. The real Burmese stones—starburst inclusion #88—are set right into the crest of the Gilded Phoenix Mask!'"}, {"num": 19, "murder": 3, "type": "VAULT SEAL FORENSICS", "title": "Pried Ruby Settings & Paste Glass", "tag": "MURDER #3 • FORENSICS", "body": "Microscopic inspection of the Palazzo Vault Seal proves the three Burmese rubies were pried out using a narrow brass artisan chisel to expose the hidden mechanical override keyhole underneath, then replaced with painted red stage glass."}, {"num": 20, "murder": 3, "type": "INTERCEPTED TELEGRAM", "title": "Venice Workshop — Dec 28 Cable", "tag": "MURDER #3 • MOTIVE", "body": "TO: E. VANCE, PALAZZO VELLUTO. 'Father's original stretcher frame is ready in Venice. Bring the Crimson Nocturne home before the New Year bells ring. No one will ever suspect the mask maker. — A.V.'"}, {"num": 21, "murder": 3, "type": "PLASTER & FOOTWEAR CLUE", "title": "Soft Velvet Slipper Print", "tag": "MURDER #3 • FORENSICS", "body": "White plaster dust fallen from the Sculpture Gallery archway preserved a crisp heel-less footprint of a size 7.5 soft-soled theatrical stage slipper—identical to the silent slippers worn by stage designers backstage."}, {"num": 22, "murder": 3, "type": "SECURITY BRIBE RECEIPT", "title": "Anonymous $50,000 Wire Note", "tag": "MURDER #3 • RED HERRING CLEARED", "body": "Confirms Victor Kestrel accepted $50,000 to pause the Archive sensor at 7:50 PM—thinking it was only for a harmless Ledger photo. The wire originated from a shell account funded by the sale of antique Venetian theater props, proving Victor was a pawn, not the killer!"}, {"num": 23, "murder": 3, "type": "LAWYER'S SEALED CODICIL", "title": "Lorenzo Bellini's Midnight Will", "tag": "MURDER #3 • TRAGIC TWIST", "body": "Dated Dec 15, signed by Lorenzo Bellini and notarized by Nadia Al-Mansoor: 'At midnight on Dec 31, I voluntarily return The Crimson Nocturne in full ownership to Elena Vance, rightful heir of Marco Vance, with my deepest apology.' The killer killed for a painting they were about to inherit legally!"}, {"num": 24, "murder": 3, "type": "MASK CLASP MECHANISM", "title": "Blueprint of the Spring-Pin Clasp", "tag": "MURDER #3 • FINAL PROOF", "body": "Technical sketch recovered from the East Dressing Room master crate. Shows a tiny spring-loaded needle concealed inside the temple clasp of three marked masks—triggered automatically when the wearer tightens the velvet ribbon. Signed in the corner: 'E.V. — Venezia.'"}], "murders": [{"num": 1, "time": "~8:45 PM", "victim": "Dante Moretti (Estate Archivist)", "prep": "Quietly pull Dante Moretti aside 3 minutes before 8:45 PM and hand them Ghost Card #1. Tell them: 'When I dim the lights or ring the chime, clutch your temple, gasp \"The Phoenix clasp...!\" and collapse dramatically near the center of the room.'", "announcement": "STOP EVERYTHING! The grand chandelier just flickered back on—and Estate Archivist Dante Moretti lies motionless beside the Archive Corridor! There is no poison in his glass... only a tiny crimson puncture mark right beneath his masquerade mask clasp! Dante will now continue playing as a GHOST (he may mingle, observe, and vote, but cannot reveal who touched his mask). I am now placing Evidence Pack #1 (Clues 1–8) on the Evidence Table—investigate!"}, {"num": 2, "time": "~9:45 PM", "victim": "Camille Laurent (Society Columnist)", "prep": "Quietly pull Camille Laurent aside 3 minutes before 9:45 PM and hand them Ghost Card #2. Tell them: 'When I call for silence, hold up your hand as if clutching a tiny camera, gasp \"I got the flash photo—the crimson cape!\" and sink dramatically to the floor.'", "announcement": "A SECOND TRAGEDY! Society columnist Camille Laurent has been struck down on the Velvet Balcony! Her beaded clutch was pried open and her camera spool stolen—yet one partially developed flash photo survived beneath the railing! Camille now joins Dante as a GHOST. I am placing Evidence Pack #2 (Clues 9–16) on the Evidence Table—hurry, midnight is approaching!"}, {"num": 3, "time": "~10:45 PM", "victim": "Marcus Sterling (Rare Gem Dealer)", "prep": "Quietly pull Marcus Sterling aside 3 minutes before 10:45 PM and hand them Ghost Card #3. Tell them: 'When I ring the chime, squint through an imaginary jeweler's loupe, gasp \"Those rubies are real—starburst #88!\" and fall dramatically!'", "announcement": "MURDER NUMBER THREE! Rare gem dealer Marcus Sterling has fallen in the Sculpture Gallery—still gripping his jeweler's loupe! His final scribbled note reveals that the vault's priceless Burmese rubies were pried off and hidden in plain sight! Marcus joins the Ghosts. Evidence Pack #3 (Clues 17–24) is now open—you have 30 minutes to uncover the Gilded Killer before final voting!"}], "opening": "Welcome, distinguished guests, to Palazzo Velluto's Midnight Masquerade Gala! Behind every gilded mask in this ballroom stands a pillar of high society—and, if the whispers are true, a scandal worth millions. Our host Lorenzo Bellini spent five years compiling The Gilded Ledger inside his climate vault, and word has spread that he plans to unseal every page at the stroke of midnight. Just moments ago, the alpine blizzard jammed our wrought-iron gates and knocked out every cell tower on the mountain. Nobody leaves until dawn. Mingle, trade secrets, guard your reputation—and keep one eye on the chandelier. Because before midnight strikes, three masks in this room will fall forever... and not even the Killer knows who they are yet!", "reveal": "SEALED ENVELOPE — DO NOT OPEN UNTIL ALL VOTES ARE CAST!\n\nHAND THIS PAGE TO: ELENA VANCE (The Venetian Mask Maker)\n(Elena reads aloud with maximum theatrical drama!)\n\n\"Take off your masks, everyone—the game is over, and yes... IT WAS ME! Twenty years ago, Lorenzo Bellini ruined my father, master painter Marco Vance, and locked his life's work—The Crimson Nocturne—inside this gilded vault. I spent three months designing every mask in this room so nobody would suspect the artisan standing in plain sight. I pried the Burmese rubies off the vault seal to reach the analog override keyhole, hid the real rubies right on my Phoenix Mask, rigged the mezzanine breaker with a 90-second silk counterweight cord, and set the Grand Midnight Clock four minutes fast to seal my alibi! When Dante found Box P-06, when Camille snapped my photo from the balcony, and when Marcus recognized the starburst rubies—my custom spring-pin mask clasps silenced them one by one. All I wanted was my father's painting back... and now Nadia tells me Lorenzo was going to return it to me legally at midnight anyway?! What a cruel, unforgettable New Year's Eve!\"", "midnightLetter": "SEALED 11:50 PM MIDNIGHT EVIDENCE LETTER — FROM LORENZO BELLINI'S VAULT\n\n\"My Dear Masked Guests,\nIf you are opening this envelope ten minutes before midnight, then my blizzard lockdown worked—and The Gilded Ledger has served its true purpose. I never intended to destroy your reputations tonight. I gathered you here to right one twenty-year-old wrong before the New Year begins: at 12:00 AM, 'The Crimson Nocturne' returns to its rightful family—the heirs of Marco Vance. Look closely at who had the artisan brass key, the stage rigging cord, and the three Burmese rubies hidden in plain sight upon their mask. Unmask the culprit before the bells chime twelve!\n\n— Lorenzo Bellini, Palazzo Velluto\""};
+let currentPlayers = 12;
+let votes = {};
+let timerSec = 1800;
+let timerInt = null;
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._tmo);
+  window._tmo = setTimeout(function() { t.style.display = "none"; }, 2200);
+}
+
+document.querySelectorAll(".tab-btn").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+function setPlayers(n) {
+  currentPlayers = Number(n);
+  document.getElementById("playerSlider").value = currentPlayers;
+  document.getElementById("playerBadge").textContent = currentPlayers + " Players";
+  renderCast();
+  renderVotes();
+}
+document.getElementById("playerSlider").addEventListener("input", function(e) { setPlayers(e.target.value); });
+
+function copyInvite(id) {
+  const ch = DATA.characters.find(function(c) { return c.id === id; });
+  const txt = "YOU'RE INVITED TO MIDNIGHT AT PALAZZO VELLUTO (NYE Masquerade Murder Mystery)
+
+" +
+    "Your Secret Character: " + ch.name + " — " + ch.title + "
+" +
+    "Suggested Mask: " + ch.mask + "
+
+Bio: " + ch.bio + "
+
+Dress festive black-tie & wear a mask!";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() { showToast("Copied invite for " + ch.name + "!"); }).catch(function() { showToast("Invite ready for " + ch.name); });
+  } else {
+    showToast("Invite ready for " + ch.name);
+  }
+}
+
+function renderCast() {
+  const active = DATA.characters.slice(0, currentPlayers);
+  document.getElementById("castGrid").innerHTML = active.map(function(ch) {
+    const cls = ch.tier === "Primary" ? "tag-p" : "tag-o";
+    return '<div class="char-card">' +
+      '<div class="char-top"><span class="' + cls + '">' + esc(ch.tier.toUpperCase()) + ' #' + ch.id + '</span>' +
+      '<button class="btn btn-sm" onclick="copyInvite(' + ch.id + ')">📋 Copy Invite</button></div>' +
+      '<div class="char-name">' + esc(ch.name) + '</div>' +
+      '<div class="char-role">' + esc(ch.title) + '</div>' +
+      '<div class="char-mask">🎭 ' + esc(ch.mask) + '</div></div>';
+  }).join("");
+}
+
+function renderTimeline() {
+  document.getElementById("openingBox").textContent = DATA.opening;
+  document.getElementById("midnightBox").textContent = DATA.midnightLetter;
+  document.getElementById("murderList").innerHTML = DATA.murders.map(function(m) {
+    return '<div class="card"><h2>Murder #' + m.num + ' Spotlight (' + esc(m.time) + ')</h2>' +
+      '<div class="sub" style="margin-bottom:8px;">Scheduled Victim: <b style="color:var(--gold-soft)">' + esc(m.victim) + '</b></div>' +
+      '<details><summary style="cursor:pointer;color:var(--gold);font-weight:700;">Tap to View Host Cue &amp; Announcement Script</summary>' +
+      '<div class="script-box"><b>3-Min Private Prep:</b>
+' + esc(m.prep) + '
+
+<b>Read Aloud After the Fall:</b>
+' + esc(m.announcement) + '</div></details></div>';
+  }).join("");
+}
+
+function toggleMidnightLetter() {
+  const el = document.getElementById("midnightBox");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+
+function filterEvidence(m) {
+  [0,1,2,3].forEach(function(k) {
+    const b = document.getElementById("evBtn" + k);
+    b.className = (k === m) ? "btn btn-gold btn-sm" : "btn btn-sm";
+  });
+  const list = m === 0 ? DATA.evidence : DATA.evidence.filter(function(e) { return e.murder === m; });
+  document.getElementById("evGrid").innerHTML = list.map(function(e) {
+    const numStr = String(e.num).padStart(2, "0");
+    return '<div class="ev-card">' +
+      '<div class="ev-kicker">EXHIBIT #' + numStr + ' • ' + esc(e.type) + ' (' + esc(e.tag) + ')</div>' +
+      '<div class="ev-title">' + esc(e.title) + '</div>' +
+      '<div class="ev-body">' + esc(e.body) + '</div></div>';
+  }).join("");
+}
+
+function renderVotes() {
+  const active = DATA.characters.slice(0, currentPlayers);
+  document.getElementById("voteList").innerHTML = active.map(function(ch) {
+    const v = votes[ch.id] || 0;
+    return '<div class="vote-row"><div><b style="color:var(--gold-soft)">' + esc(ch.name) + '</b> ' +
+      '<span style="font-size:11.5px;color:var(--muted)">(' + esc(ch.title) + ')</span></div>' +
+      '<div class="row"><button class="btn btn-sm" onclick="adjVote(' + ch.id + ', -1)">−</button>' +
+      '<span class="vote-cnt">' + v + '</span>' +
+      '<button class="btn btn-gold btn-sm" onclick="adjVote(' + ch.id + ', 1)">+</button></div></div>';
+  }).join("");
+}
+function adjVote(id, d) { votes[id] = Math.max(0, (votes[id] || 0) + d); renderVotes(); }
+function resetVotes() { votes = {}; renderVotes(); showToast("Votes reset!"); }
+
+function armReveal() {
+  document.getElementById("revealStep1").style.display = "none";
+  document.getElementById("revealStep2").style.display = "inline-block";
+}
+function showReveal() {
+  document.getElementById("revealStep2").style.display = "none";
+  const box = document.getElementById("revealOutput");
+  box.textContent = DATA.reveal;
+  box.style.display = "block";
+  playChime();
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+  const s = String(timerSec % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = m + ":" + s;
+}
+function startTimer(mins) {
+  clearInterval(timerInt);
+  timerSec = mins * 60;
+  updateTimerUI();
+  timerInt = setInterval(function() {
+    if (timerSec > 0) { timerSec--; updateTimerUI(); }
+    else { clearInterval(timerInt); playChime(); showToast("Time's up — Cue the next Murder!"); }
+  }, 1000);
+}
+function pauseTimer() { clearInterval(timerInt); }
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [440, 330, 220].forEach(function(freq, i) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.9);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.18);
+      osc.stop(ctx.currentTime + i * 0.18 + 0.95);
+    });
+  } catch (e) {}
+  showToast("🔔 Dramatic Palazzo Chime!");
+}
+
+setPlayers(12);
+renderTimeline();
+filterEvidence(1);
+<\/script>
+</body>
+</html>
