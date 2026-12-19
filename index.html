@@ -350,13 +350,8 @@ document.getElementById("playerSlider").addEventListener("input", function(e) { 
 function copyInvite(id) {
   const ch = DATA.characters.find(function(c) { return c.id === id; });
   const txt = "YOU'RE INVITED TO MIDNIGHT AT PALAZZO VELLUTO (NYE Masquerade Murder Mystery)\n\n" +
-    "Your Secret Character: " + ch.name + " — " + ch.title + "
-" +
-    "Suggested Mask: " + ch.mask + "
-
-Bio: " + ch.bio + "
-
-Dress festive black-tie & wear a mask!";
+    "Your Secret Character: " + ch.name + " — " + ch.title + "\n" +
+    "Suggested Mask: " + ch.mask + "\n\nBio: " + ch.bio + "\n\nDress festive black-tie & wear a mask!";
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(function() { showToast("Copied invite for " + ch.name + "!"); }).catch(function() { showToast("Invite ready for " + ch.name); });
   } else {
@@ -384,11 +379,7 @@ function renderTimeline() {
     return '<div class="card"><h2>Murder #' + m.num + ' Spotlight (' + esc(m.time) + ')</h2>' +
       '<div class="sub" style="margin-bottom:8px;">Scheduled Victim: <b style="color:var(--gold-soft)">' + esc(m.victim) + '</b></div>' +
       '<details><summary style="cursor:pointer;color:var(--gold);font-weight:700;">Tap to View Host Cue &amp; Announcement Script</summary>' +
-      '<div class="script-box"><b>3-Min Private Prep:</b>
-' + esc(m.prep) + '
-
-<b>Read Aloud After the Fall:</b>
-' + esc(m.announcement) + '</div></details></div>';
+      '<div class="script-box"><b>3-Min Private Prep:</b>\n' + esc(m.prep) + '\n\n<b>Read Aloud After the Fall:</b>\n' + esc(m.announcement) + '</div></details></div>';
   }).join("");
 }
 
